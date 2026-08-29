@@ -10,7 +10,7 @@
             --primary-glow: rgba(157, 78, 221, 0.4);
             --secondary: #ff2a5f;
             --bg-dark: #08070c;
-            --card-bg: rgba(20, 16, 30, 0.8);
+            --card-bg: rgba(20, 16, 30, 0.85);
             --accent: #ffd166;
             --text: #ffffff;
         }
@@ -42,7 +42,7 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 24px;
             padding: 25px 20px;
-            max-width: 460px;
+            max-width: 480px;
             width: 100%;
             text-align: center;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(157, 78, 221, 0.15);
@@ -92,7 +92,7 @@
             margin-bottom: 4px;
         }
 
-        /* Tampilan Mode Peran */
+        /* Status Peran & Kategori Badge */
         .role-badge {
             display: inline-block;
             background: rgba(157, 78, 221, 0.2);
@@ -102,8 +102,21 @@
             border-radius: 50px;
             font-size: 0.85rem;
             font-weight: 600;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             letter-spacing: 1px;
+        }
+
+        .cat-tag {
+            display: inline-block;
+            background: rgba(255, 42, 95, 0.2);
+            border: 1px solid var(--secondary);
+            color: #ff8fa3;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
         }
 
         /* Area Kartu Misi Sensorik */
@@ -111,9 +124,9 @@
             background: rgba(10, 8, 20, 0.8);
             border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 20px;
-            padding: 20px;
+            padding: 22px 18px;
             margin-bottom: 20px;
-            min-height: 160px;
+            min-height: 180px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -131,16 +144,16 @@
         }
 
         .tool-name {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: bold;
             color: #fff;
             margin-bottom: 10px;
         }
 
         .body-target {
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             color: #d0d0f0;
-            line-height: 1.4;
+            line-height: 1.45;
         }
 
         /* Tombol & Timer */
@@ -210,12 +223,12 @@
     <details class="rules-box">
         <summary>📜 Aturan Bermain (Klik untuk membaca)</summary>
         <ol>
-            <li>Pilih salah satu pasangan sebagai **Penerima Sensorik** (mata ditutup dengan kain/blindfold).</li>
-            <li>Pasangan lainnya berperan sebagai **Pemandu** (memegang HP dan tidak ditutup matanya).</li>
-            <li>Siapkan beberapa media peraga sederhana di sekitar kasur (misal: es batu, kain sutra, bulu, minyak hangat, atau bibir).</li>
-            <li>Pemandu menekan tombol **Acak Misi Sensorik** untuk mendapatkan kombinasi media dan target area tubuh.</li>
-            <li>Jelajahi area tubuh penerima sesuai petunjuk dalam waktu 60 detik. Penerima dilarang melihat dan harus menebak media apa yang menyentuhnya!</li>
-            <li>Tukar peran setelah 3–5 ronde perabaan.</li>
+            <li>Pilih salah satu pasangan sebagai **Penerima Sensorik** (mata ditutup dengan blindfold/kain).</li>
+            <li>Pasangan lainnya berperan sebagai **Pemandu** (memegang HP dan melihat alat peraga).</li>
+            <li>Siapkan beberapa media sensorik di dekat Anda (misal: es, bulu, kain sutra, minyak hangat, ciuman, dll).</li>
+            <li>Tekan tombol **Acak Misi Sensorik** untuk mendapatkan perintah acak dari 30+ pilihan sensasi.</li>
+            <li>Jelajahi target area tubuh pasangan selama 60 detik. Penerima bertugas merasakan dan menebak media tersebut!</li>
+            <li>Tukar peran setelah 3–5 kali percobaan.</li>
         </ol>
     </details>
 
@@ -224,6 +237,7 @@
 
     <!-- Tampilan Kartu Misi -->
     <div class="sensor-card">
+        <div id="catTag" class="cat-tag" style="display:none;">Sensasi Sensorik</div>
         <div class="tool-title" id="cardLabel">Misi Perabaan</div>
         <div class="tool-name" id="toolName">Siapkan Penutup Mata 🙈</div>
         <div class="body-target" id="bodyTarget">Pasang penutup mata pada pasanganmu, lalu tekan tombol di bawah untuk memulai eksperimen sensorik.</div>
@@ -258,24 +272,60 @@
         osc.stop(audioCtx.currentTime + 0.3);
     }
 
-    // Daftar Media Sensorik
+    // 30+ Koleksi Media Sensorik Lengkap Berdasarkan Kategori
     const tools = [
-        { name: "🧊 Es Batu", action: "Usapkan es batu dengan usapan lembut dan berkala" },
-        { name: "🪶 Bulu / Ujung Jari Halus", action: "Goreskan secara perlahan seolah tak menyentuh" },
-        { name: "🧣 Kain Sutra / Kain Halus", action: "Tarik dan usapkan kain secara perlahan" },
-        { name: "🪔 Minyak Warm Massage", action: "Teteskan minyak hangat lalu pijat melingkar" },
-        { name: "💋 Napas Hangat & Bibir", action: "Tiupkan napas hangat lalu berikan sentuhan bibir" },
-        { name: "🧊 & 💋 Kontras Dingin-Hangat", action: "Tempelkan es batu sebentar, lalu gantikan dengan ciuman hangat" }
+        // 1. Kategori Sensasi Dingin
+        { category: "❄️ Sensasi Dingin", name: "🧊 Es Batu Polos", action: "Usapkan es batu perlahan hingga meleleh sedikit demi sedikit" },
+        { category: "❄️ Sensasi Dingin", name: "🥤 Sendok Logam Dingin", action: "Tempelkan punggung sendok dingin yang telah diendapkan di air es" },
+        { category: "❄️ Sensasi Dingin", name: "💧 Tetesan Air Es", action: "Biarkan air dingin menetes satu per satu dari ujung jarimu" },
+        { category: "❄️ Sensasi Dingin", name: "🧊 & 💋 Kontras Dingin-Hangat", action: "Sentuhkan es batu sebentar, lalu langsung ikuti dengan ciuman bibir hangat" },
+        { category: "❄️ Sensasi Dingin", name: "🌬️ Tiupan Angin Dingin", action: "Basahi area kulit dengan sedikit air lalu tiup dengan lembut" },
+
+        // 2. Kategori Kehangatan
+        { category: "🔥 Sensasi Kehangatan", name: "💋 Napas & Bibir Hangat", action: "Hembuskan napas hangat secara perlahan tanpa menyentuh, lalu tempelkan bibir" },
+        { category: "🔥 Sensasi Kehangatan", name: "🖐️ Telapak Tangan Hangat", action: "Gosok kedua telapak tanganmu hingga hangat, lalu tempelkan dengan sedikit tekanan" },
+        { category: "🔥 Sensasi Kehangatan", name: "☕ Cangkir Hangat", action: "Tempelkan bagian luar cangkir hangat (pastikan tidak terlalu panas)" },
+        { category: "🔥 Sensasi Kehangatan", name: "🪔 Minyak Warm Massage", action: "Teteskan minyak hangat pada telapak tangan lalu usapkan melingkar" },
+
+        // 3. Kategori Sentuhan Halus
+        { category: "🪶 Sentuhan Halus", name: "🪶 Bulu Halus / Kemoceng Bulu", action: "Sapu permukaan kulit secara samar-samar tanpa tekanan" },
+        { category: "🪶 Sentuhan Halus", name: "💅 Ujung Kuku (Tickle)", action: "Goreskan ujung kuku sangat ringan hingga menimbulkan sensasi merinding" },
+        { category: "🪶 Sentuhan Halus", name: "🖊️ Kuas Makeup / Kuas Luar", action: "Sapukan bulu kuas yang sangat lembut dengan gerakan melingkar" },
+        { category: "🪶 Sentuhan Halus", name: "📱 Rambut Sendiri", action: "Gunakan helai rambutmu untuk menyapu kulit pasangan secara acak" },
+        { category: "🪶 Sentuhan Halus", name: "🧻 Kapas Lembut", action: "Usapkan bola kapas dengan gerakan memutar yang halus" },
+
+        // 4. Kategori Tekstur Kain & Bahan
+        { category: "🧣 Tekstur Unik", name: "🧣 Kain Sutra / Satin", action: "Tarik kain sutra dengan gerakan lambat di atas kulit" },
+        { category: "🧣 Tekstur Unik", name: "🧸 Kain Handuk Bertekstur", action: "Gosokkan handuk berbahan agak kasar secara perlahan untuk efek sensori tajam" },
+        { category: "🧣 Tekstur Unik", name: "Leather / Bahan Kulit", action: "Usapkan sabuk atau pakaian berbahan kulit yang dingin dan licin" },
+        { category: "🧣 Tekstur Unik", name: "🧦 Kaos Kaki Katun", action: "Gunakan kaos kaki yang lembut untuk mengusap kulit" },
+        { category: "🧣 Tekstur Unik", name: "🎀 Pita Kain", action: "Ikat atau gesekkan pita kain tipis mengelilingi area tubuh" },
+
+        // 5. Kategori Basah, Aroma & Kuliner
+        { category: "🍓 Basah & Aroma", name: "🍫 Lelehan Cokelat / Madu", action: "Oleskan sedikit cokelat cair/madu dengan ujung jari lalu jilat perlahan" },
+        { category: "🍓 Basah & Aroma", name: "🍦 Es Krim / Whipped Cream", action: "Oleskan sedikit es krim dingin lalu bersihkan menggunakan lidah" },
+        { category: "🍓 Basah & Aroma", name: "🍓 Potongan Buah Segar", action: "Goreskan potongan buah manis (seperti stroberi/mangga) yang dingin" },
+        { category: "🍓 Basah & Aroma", name: "🌸 Semprotan Parfum / Essential Oil", action: "Semprotkan sedikit aroma ke udara dekat tubuhnya lalu usap dengan telapak tangan" },
+        { category: "🍓 Basah & Aroma", name: "👅 Isapan & Jilatan Lembut", action: "Gunakan lidah untuk memberikan tekstur basah yang lambat" },
+
+        // 6. Kategori Kombinasi & Tekanan
+        { category: "⚡ Kombinasi Sensasi", name: "🤏 Pijatan Tekanan Lembut", action: "Gunakan ibu jari untuk menekan titik-titik sensitif secara berkala" },
+        { category: "⚡ Kombinasi Sensasi", name: "🌊 Usapan Bergelombang", action: "Gunakan kombinasi 10 jari tangan yang menari cepat di atas kulit" },
+        { category: "⚡ Kombinasi Sensasi", name: "🎵 Ketukan Jari (Tap-tap)", action: "Ketuk-ketuk jari secara ritmis seperti rintik hujan" }
     ];
 
-    // Daftar Target Area Tubuh
+    // Koleksi Target Area Tubuh Variatif
     const bodyTargets = [
         "di area Leher hingga Jenjang Bahu",
-        "di sepanjang Punggung dari atas ke bawah",
-        "di area Paha Bagian Dalam",
+        "di sepanjang Garis Punggung dari atas ke bawah",
+        "di area Paha Bagian Dalam (Sensitif)",
         "di area Dada dan Lipatan Lengan",
-        "di sekitar Telinga dan Garis Rahang",
-        "di area Telapak Kaki dan Betis"
+        "di sekitar Belakang Telinga dan Garis Rahang",
+        "di area Telapak Kaki dan Lipatan Betis",
+        "di area Perut Bagian Bawah",
+        "di sepanjang Lengan Bagian Dalam",
+        "di area Pinggul dan Pinggang",
+        "di area Pergelangan Tangan dan Sela-sela Jari"
     ];
 
     let timerInterval;
@@ -287,6 +337,10 @@
 
         const randomTool = tools[Math.floor(Math.random() * tools.length)];
         const randomTarget = bodyTargets[Math.floor(Math.random() * bodyTargets.length)];
+
+        const catTag = document.getElementById('catTag');
+        catTag.style.display = 'inline-block';
+        catTag.innerText = randomTool.category;
 
         document.getElementById('cardLabel').innerText = "Media & Lokasi Touch";
         document.getElementById('toolName').innerText = randomTool.name;
@@ -319,6 +373,7 @@
         document.getElementById('timerContainer').style.display = 'none';
 
         currentRole = currentRole === 1 ? 2 : 1;
+        document.getElementById('catTag').style.display = 'none';
         document.getElementById('roleBadge').innerText = `Peran: Berganti Pasangan (Pemandu Baru)`;
         document.getElementById('cardLabel').innerText = "Ganti Peran";
         document.getElementById('toolName').innerText = "Tukar Penutup Mata 🙈";
